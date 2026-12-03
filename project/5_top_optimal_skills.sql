@@ -15,14 +15,37 @@ With high_demand AS (
     INNER JOIN skills_job_dim as sjd ON j.job_id = sjd.job_id
     INNER JOIN skills_dim as sd ON sjd.skill_id = sd.skill_id
     WHERE j.job_title_short = 'Data Engineer' AND j.salary_year_avg IS NOT NULL
-    GROUP BY sd.skill_id, job_work_from_home
+    GROUP BY sd.skill_id, j.job_work_from_home
 )
 
-SELECT
-    high_demand.skill_id,
-    high_demand.skills,
-    high_demand.job_work_from_home,
-    skill_count,
-    avg_salary
-FROM high_demand
-    ORDER BY skill_count DESC, avg_salary DESC;
+(
+    SELECT
+        skill_id,
+        skills,
+        job_work_from_home,
+        skill_count,
+        avg_salary
+    FROM high_demand
+    WHERE job_work_from_home = FALSE
+    ORDER BY skill_count DESC, avg_salary DESC, skills
+    LIMIT 10
+)
+
+UNION ALL
+
+(
+    SELECT
+        skill_id,
+        skills,
+        job_work_from_home,
+        skill_count,
+        avg_salary
+    FROM high_demand
+    WHERE job_work_from_home = TRUE
+    ORDER BY skill_count DESC, avg_salary DESC, skills
+    LIMIT 10
+);
+
+/*
+(result to be pasted)
+*/
